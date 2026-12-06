@@ -111,10 +111,12 @@ def switch_data_mode(db: Session, mode: str) -> dict:
             from app.data import demo_dataset
             demo_dataset.generate(random.Random(42))
 
-    from app.services import geo, satellites, series
+    from app.services import flights, geo, satellites, series, stats
     series.invalidate()
     satellites.invalidate()
     geo.invalidate()
+    flights.invalidate()
+    stats.invalidate()
 
     def _run_bg():
         from app.core.db import SessionLocal

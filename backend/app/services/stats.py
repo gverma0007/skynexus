@@ -7,15 +7,25 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.core.cache import TTLCache
 from app.core.config import get_settings
 from app.services.disruption import compute_all_disruptions
 from app.services.satellites import catalog
+
+_stats_cache: TTLCache[tuple[str, dict]] = TTLCache(ttl_seconds=600.0)
+
+
+def invalidate() -> None:
+    _stats_cache.invalidate()
 
 
 def get_system_stats(db: Session) -> dict:
     """Headline numbers for the top strip."""
     settings = get_settings()
     mode = settings.DATA_MODE
+    cached = _stats_cache.get()
+    if cached is not None and cached[0] == mode:
+        return cached[1]
     now = datetime.now(timezone.utc)
     src_fo = "source = 'demo_dataset'" if mode == "demo" else "source != 'demo_dataset'"
     src_ev = "source = 'demo_dataset'" if mode == "demo" else "source != 'demo_dataset'"
@@ -46,7 +56,7 @@ def get_system_stats(db: Session) -> dict:
         counts[d["status"]] += 1
     worst = disruptions[0] if disruptions else None
     global_index = round(sum(d["composite_index"] for d in disruptions) / len(disruptions), 1) if disruptions else 0.0
-    return {
+    res = {
         "aircraft_now": aircraft_now,
         "satellites_tracked": len(catalog(db)),
         "events_24h": events_24h,
@@ -65,4 +75,6 @@ def get_system_stats(db: Session) -> dict:
             "high": settings.severity_high,
         },
     }
+    _stats_cache.set((mode, res))
+    return res
 

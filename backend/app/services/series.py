@@ -29,7 +29,7 @@ from sqlalchemy.orm import Session
 from app.core.cache import TTLCache
 
 WINDOW_HOURS = 8 * 24
-CACHE_TTL_S = 45.0
+CACHE_TTL_S = 600.0
 
 _MAG_RE = re.compile(r"M(\d+(?:\.\d+)?)")
 

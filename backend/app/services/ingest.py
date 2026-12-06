@@ -30,11 +30,13 @@ def _now_iso() -> str:
 def refresh_analysis() -> int:
     """Rebuild caches and rerun the anomaly engine."""
     from app.ml.anomaly import run_anomaly_detection
-    from app.services import geo, satellites, series
+    from app.services import flights, geo, satellites, series, stats
 
     series.invalidate()
     satellites.invalidate()
     geo.invalidate()
+    flights.invalidate()
+    stats.invalidate()
     db = SessionLocal()
     try:
         return run_anomaly_detection(db)

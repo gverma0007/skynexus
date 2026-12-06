@@ -7,7 +7,14 @@ from datetime import datetime, timezone
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.core.cache import TTLCache
 from app.core.config import get_settings
+
+_live_cache: TTLCache[tuple[tuple, list[dict]]] = TTLCache(ttl_seconds=600.0)
+
+
+def invalidate() -> None:
+    _live_cache.invalidate()
 
 
 def great_circle_waypoints(lat1: float, lon1: float, lat2: float, lon2: float, num_points: int = 15) -> list[dict]:
@@ -92,9 +99,11 @@ def calculate_route_deviation(lat_p: float, lon_p: float, heading: float,
 def get_live_flights(db: Session, limit: int = 3000, window_minutes: int = 60) -> list[dict]:
     """Latest position of every aircraft seen in the most recent window of data,
     including general travel route endpoints and cross-track deviation metrics."""
-    from app.core.config import get_settings
-
     mode = get_settings().DATA_MODE
+    key = (mode, limit, window_minutes)
+    cached = _live_cache.get()
+    if cached is not None and cached[0] == key:
+        return cached[1]
     src_filter = "fo.source = 'demo_dataset'" if mode == "demo" else "fo.source != 'demo_dataset'"
     latest_filter = "source = 'demo_dataset'" if mode == "demo" else "source != 'demo_dataset'"
 
@@ -156,13 +165,12 @@ def get_live_flights(db: Session, limit: int = 3000, window_minutes: int = 60) -
             "route": route_dict,
             "deviation": dev_dict,
         })
+    _live_cache.set((key, out))
     return out
 
 
 def get_flight_detail(db: Session, icao24: str) -> dict | None:
     """Retrieve full flight route, waypoints, trail and deviation for a specific aircraft."""
-    from app.core.config import get_settings
-
     mode = get_settings().DATA_MODE
     src_filter = "fo.source = 'demo_dataset'" if mode == "demo" else "fo.source != 'demo_dataset'"
 
