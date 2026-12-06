@@ -48,8 +48,8 @@ export default function System() {
         </div>
         <div className="panel fact">
           <span>Report text</span>
-          <b>{d.ai_mode === 'claude' ? 'Claude' : 'Built-in template'}</b>
-          <p>{d.ai_mode === 'claude' ? `Model ${d.ai_model}.` : 'Add ANTHROPIC_API_KEY to .env for AI-written assessments.'}</p>
+          <b>{d.ai_mode === 'gemini' ? 'Gemini' : d.ai_mode === 'claude' ? 'Claude' : 'Built-in template'}</b>
+          <p>{d.ai_mode !== 'template' ? `Model ${d.ai_model}.` : 'Add GEMINI_API_KEY or ANTHROPIC_API_KEY to .env for AI-written assessments.'}</p>
         </div>
         <div className="panel fact">
           <span>Last cycle</span>

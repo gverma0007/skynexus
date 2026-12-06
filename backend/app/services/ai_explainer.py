@@ -105,11 +105,37 @@ def template_explanation(m: dict) -> str:
 
 
 async def get_ai_explanation(metrics: dict) -> tuple[str, str]:
-    """Return (text, source) where source is 'claude' or 'template'."""
+    """Return (text, source) where source is 'gemini', 'claude', or 'template'."""
     settings = get_settings()
+    payload = {k: v for k, v in metrics.items() if k != "overall_assessment"}
+    user_msg = "Metrics (JSON):\n" + json.dumps(payload, default=str)
+
+    if settings.GEMINI_API_KEY:
+        try:
+            url = (
+                f"https://generativelanguage.googleapis.com/v1beta/models/"
+                f"{settings.GEMINI_MODEL}:generateContent?key={settings.GEMINI_API_KEY}"
+            )
+            async with httpx.AsyncClient(timeout=20.0) as client:
+                res = await client.post(
+                    url,
+                    json={
+                        "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+                        "contents": [{"parts": [{"text": user_msg}]}],
+                        "generationConfig": {"maxOutputTokens": 400},
+                    },
+                )
+                res.raise_for_status()
+                cands = res.json().get("candidates", [])
+                parts = cands[0].get("content", {}).get("parts", []) if cands else []
+                text = "".join(p.get("text", "") for p in parts).strip()
+                if text:
+                    return f"{text} {DISCLAIMER}", "gemini"
+        except Exception as exc:
+            logger.warning("Gemini call failed, falling back: %s", exc)
+
     if not settings.ANTHROPIC_API_KEY:
         return f"{template_explanation(metrics)} {DISCLAIMER}", "template"
-    payload = {k: v for k, v in metrics.items() if k != "overall_assessment"}
     try:
         async with httpx.AsyncClient(timeout=20.0) as client:
             res = await client.post(
@@ -125,7 +151,7 @@ async def get_ai_explanation(metrics: dict) -> tuple[str, str]:
                     "system": SYSTEM_PROMPT,
                     "messages": [{
                         "role": "user",
-                        "content": "Metrics (JSON):\n" + json.dumps(payload, default=str),
+                        "content": user_msg,
                     }],
                 },
             )

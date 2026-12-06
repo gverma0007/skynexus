@@ -32,6 +32,8 @@ class Settings(BaseSettings):
 
     # Optional: narrative text for reports. Without a key a deterministic
     # template writes the assessment instead.
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-3.1-flash-lite"
     ANTHROPIC_API_KEY: str = ""
     ANTHROPIC_MODEL: str = "claude-sonnet-5-5"
 

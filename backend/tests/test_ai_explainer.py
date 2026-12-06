@@ -40,3 +40,22 @@ def test_falls_back_when_api_fails(monkeypatch):
     text, source = asyncio.run(ai_explainer.get_ai_explanation(METRICS))
     assert source == "template"
     assert text.endswith("Correlation does not establish causation.")
+
+
+def test_gemini_explanation_and_fallback(monkeypatch):
+    monkeypatch.setattr(get_settings(), "GEMINI_API_KEY", "gem-key")
+    monkeypatch.setattr(get_settings(), "ANTHROPIC_API_KEY", "")
+
+    class FakeResp:
+        def raise_for_status(self): pass
+        def json(self):
+            return {"candidates": [{"content": {"parts": [{"text": "Traffic rose 33% in the Red Sea."}]}}]}
+
+    class FakeClient(httpx.AsyncClient):
+        async def post(self, *a, **k):
+            return FakeResp()
+
+    monkeypatch.setattr(ai_explainer.httpx, "AsyncClient", FakeClient)
+    text, source = asyncio.run(ai_explainer.get_ai_explanation(METRICS))
+    assert source == "gemini"
+    assert text == "Traffic rose 33% in the Red Sea. Correlation does not establish causation."

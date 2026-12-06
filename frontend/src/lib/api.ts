@@ -328,7 +328,7 @@ export interface SystemHealth {
   live_ingest: boolean;
   ingest_interval_s: number;
   retention_days: number;
-  ai_mode: 'claude' | 'template';
+  ai_mode: 'gemini' | 'claude' | 'template';
   ai_model: string | null;
   ingest: IngestState;
   sources: SourceHealth[];
