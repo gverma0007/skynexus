@@ -177,7 +177,7 @@ function ReportDoc({ report: r, history }: { report: Report; history?: { baselin
     '', '## Assessment', '', r.overall_assessment, '',
     ...(r.events_metrics.list.length ? ['## Conflict & War Threats in the window', '', ...r.events_metrics.list.map((e) => `- ${(e.description ?? '').replace(' earthquake — ', ', ').replace(/earthquake/gi, 'incident')} (${fmtDateTime(e.event_date)})`), ''] : []),
     ...(histData?.points?.length ? ['## Historical Baseline (API retrieved)', '', `Baseline of ${histData.baseline_hours} hours across preceding period.`, ''] : []),
-    `_Data coverage ${fmtNum(r.confidence_pct)}%. Assessment written by ${r.ai_source === 'claude' ? 'Claude' : 'the built-in template'}._`,
+    `_Data coverage ${fmtNum(r.confidence_pct)}%. Assessment written by ${r.ai_source === 'gemini' ? 'Gemini' : r.ai_source === 'claude' ? 'Claude' : 'the built-in template'}._`,
   ].join('\n');
 
   return (
@@ -241,7 +241,7 @@ function ReportDoc({ report: r, history }: { report: Report; history?: { baselin
       )}
       <div className="disc">
         Correlation does not establish causation. Figures are statistical deviations from public data feeds.
-        Data coverage {fmtNum(r.confidence_pct)}%. Written by {r.ai_source === 'claude' ? 'Claude from the computed figures' : 'the built-in template (add an Anthropic API key for AI-written text)'}.
+        Data coverage {fmtNum(r.confidence_pct)}%. Written by {r.ai_source === 'gemini' ? 'Gemini from the computed figures' : r.ai_source === 'claude' ? 'Claude from the computed figures' : 'the built-in template (add a Gemini or Anthropic API key for AI-written text)'}.
       </div>
     </article>
   );

@@ -288,7 +288,7 @@ export interface Report {
   };
   confidence_pct: number;
   overall_assessment: string;
-  ai_source: 'claude' | 'template';
+  ai_source: 'gemini' | 'claude' | 'template';
 }
 
 export interface ReportSummary {

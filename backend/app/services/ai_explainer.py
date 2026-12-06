@@ -25,8 +25,8 @@ You receive computed metrics only: aircraft per hour, conflict & security threat
 magnitudes, storm intensity, satellite passes and a 0-100 disruption index.
 
 Rules:
-- 3 to 4 sentences of plain English for a non-specialist. No headings, no lists.
-- Lead with the biggest change. Use the numbers you are given; never invent any.
+- 4 to 6 sentences of clear, plain English for a non-specialist. No headings, no lists.
+- Lead with the biggest change, then cover air traffic, route deviations, satellite passes, storm/weather context, and any security incidents. Use the numbers you are given; never invent any.
 - If storm intensity is high and air traffic fell, say weather may explain it.
 - Never claim or imply a cause, motive, military or hostile activity.
 - Do not add a disclaimer; the application adds one."""
@@ -122,7 +122,7 @@ async def get_ai_explanation(metrics: dict) -> tuple[str, str]:
                     json={
                         "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
                         "contents": [{"parts": [{"text": user_msg}]}],
-                        "generationConfig": {"maxOutputTokens": 400},
+                        "generationConfig": {"maxOutputTokens": 600},
                     },
                 )
                 res.raise_for_status()
