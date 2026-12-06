@@ -6,6 +6,22 @@ It measures statistical change only. **Correlation does not establish causation.
 
 ![Overview](docs/screenshots/overview.png)
 
+## 🌐 My Portfolio
+
+Check out my personal portfolio to explore my projects, technical skills, and experience.
+
+🔗 **[https://gauravverma.pages.dev/](https://gauravverma.pages.dev/)**
+
+[![Portfolio](https://img.shields.io/badge/Portfolio-Visit%20Website-blue?style=for-the-badge&logo=googlechrome&logoColor=white)](https://gauravverma.pages.dev/)
+
+## 🚀 Live Project
+
+Explore the deployed version of SkyNexus:
+
+🔗 **[https://skynexus-delta.vercel.app/](https://skynexus-delta.vercel.app/)**
+
+[![Live Demo](https://img.shields.io/badge/Live-Demo-success?style=for-the-badge&logo=vercel&logoColor=white)](https://skynexus-delta.vercel.app/)
+
 ## Run it
 
 You need Docker Desktop (or Docker Engine with Compose v2).
